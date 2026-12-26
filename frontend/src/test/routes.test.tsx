@@ -581,16 +581,24 @@ describe("application routes", () => {
     const urls = statuses.map(
       (_, index) => `https://youtube.test/${index}`,
     )
-    await userEvent.type(textarea, urls.join("\n"))
+    fireEvent.change(textarea, { target: { value: urls.join("\n") } })
+    // Periodic polling can add requests. Verify the updated queue on screen.
+    expect(screen.getByText(m.channel_add_queue_empty())).toBeInTheDocument()
+    vi.mocked(api.listChannelIngestQueue).mockResolvedValue({
+      items: [queuedChannel],
+      total: 1,
+      limit: 100,
+      offset: 0,
+    })
     await userEvent.click(
       screen.getByRole("button", { name: m.channel_add_submit() }),
     )
     await waitFor(() =>
       expect(api.createChannelsBulk).toHaveBeenCalledWith(urls),
     )
-    await waitFor(() =>
-      expect(api.listChannelIngestQueue).toHaveBeenCalledTimes(2),
-    )
+    expect(
+      await screen.findByRole("link", { name: queuedChannel.channel_url }),
+    ).toBeInTheDocument()
     expect(screen.getByText(m.channel_add_status_created()))
       .toBeInTheDocument()
     expect(screen.getByText(m.channel_add_status_existing()))
@@ -633,10 +641,16 @@ describe("application routes", () => {
       ),
     ).toBeInTheDocument()
 
+    listChannelIngestQueue.mockResolvedValue({
+      items: [],
+      total: 0,
+      limit: 100,
+      offset: 0,
+    })
     await userEvent.click(
       screen.getByRole("button", { name: m.channel_add_queue_refresh() }),
     )
-    await waitFor(() => expect(listChannelIngestQueue).toHaveBeenCalledTimes(2))
+    expect(await screen.findByText(m.channel_add_queue_empty())).toBeInTheDocument()
   })
 
   test("validates oversized bulk input and maps unexpected failures", async () => {
