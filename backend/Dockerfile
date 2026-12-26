@@ -4,7 +4,7 @@
 # Or:
 #   docker build -f backend/Dockerfile -t vks-backend .
 
-FROM python:3.14-slim-bookworm@sha256:4d84f2ac464feeb211ba2fdc3e8766446938404b01ab71b16171404119d20b85 AS base
+FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS base
 
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
