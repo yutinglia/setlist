@@ -126,8 +126,8 @@ payloads.
 
 ## Bumping yt-dlp
 
-YouTube extractors break often. The runtime pins are currently maintained in
-`requirements.txt` (`yt-dlp[default]==2026.8.19` and `deno==2.9.5`). After
+YouTube extractors break often. The runtime pins for `yt-dlp[default]` and
+`deno` live in [requirements.txt](requirements.txt). After
 confirming that a failure is extractor-related:
 
 ```bash

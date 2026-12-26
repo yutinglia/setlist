@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from models.channel import YouTubeChannel
 from models.song import Song
-from models.video import YouTubeVideo
+from models.video import AnalysisStatus, YouTubeVideo
 from repositories.channel_ingest_repository import ChannelIngestRepository
 from repositories.channel_repository import ChannelRepository
 from repositories.report_repository import ReportRepository
@@ -366,7 +366,7 @@ async def test_requeue_unresolved_karaoke_preserves_success_and_pending_rows(
         video_id: str,
         *,
         attempts: int,
-        status: str,
+        status: AnalysisStatus,
         success: bool,
     ) -> None:
         video = await repo.upsert(
@@ -854,9 +854,13 @@ async def test_channel_repository_preserves_cursors_and_persists_schedules(
     assert created.video_backfill_offset == 7
 
     assert await repo.count_all() >= 1
-    assert (await repo.get_by_id(channel_id)).name == "Stateful Channel"
+    by_id = await repo.get_by_id(channel_id)
+    assert by_id is not None
+    assert by_id.name == "Stateful Channel"
     assert await repo.get_by_id(f"missing_{suffix}") is None
-    assert (await repo.get_by_url(channel_url)).id == channel_id
+    by_url = await repo.get_by_url(channel_url)
+    assert by_url is not None
+    assert by_url.id == channel_id
     assert await repo.get_by_url(f"https://invalid.test/{suffix}") is None
     assert any(item.id == channel_id for item in await repo.get_all())
     assert len(await repo.get_all(limit=1, offset=0)) == 1
@@ -882,6 +886,7 @@ async def test_channel_repository_preserves_cursors_and_persists_schedules(
         status="running",
         offset=0,
     )
+    assert backfill is not None
     assert backfill.video_backfill_status == "running"
     assert backfill.video_backfill_offset == 1
     assert (
@@ -899,6 +904,7 @@ async def test_channel_repository_preserves_cursors_and_persists_schedules(
         next_scan_at=first_due,
         succeeded=False,
     )
+    assert failed_scan is not None
     assert failed_scan.next_video_scan_at == first_due
     assert failed_scan.video_scan_failures == 1
 
@@ -908,6 +914,7 @@ async def test_channel_repository_preserves_cursors_and_persists_schedules(
         next_scan_at=second_due,
         succeeded=True,
     )
+    assert successful_scan is not None
     assert successful_scan.next_video_scan_at == second_due
     assert successful_scan.video_scan_failures == 0
     assert successful_scan.last_video_scan_at is not None
@@ -1039,6 +1046,7 @@ async def test_video_repository_analysis_queue_filters_ineligible_archives(
     assert await repo.reclassify_by_ids([]) == 0
     assert await repo.reclassify_by_ids([false_positive.id]) == 1
     reclassified = await repo.get_by_id(false_positive.id)
+    assert reclassified is not None
     assert reclassified.type == "song"
     assert reclassified.analysis_status == "skipped"
 
@@ -1054,6 +1062,7 @@ async def test_video_repository_analysis_queue_filters_ineligible_archives(
         max_attempts=3,
     ) == [false_positive.id]
     cleared = await repo.get_by_id(false_positive.id)
+    assert cleared is not None
     assert cleared.analyze_attempts == 3
     assert cleared.analysis_status == "skipped"
 

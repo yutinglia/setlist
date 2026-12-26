@@ -4,7 +4,7 @@
 
 Public-ready homelab service that scrapes VTuber karaoke streams, detects setlist comments (timestamp lists), extracts songs, and exposes them through a minimal HTTP API + search UI. **Phases 0–10 landed** (pipeline, Tier B pacing, search API, extraction quality, React UI, administrator auth, guest limits, public-service pages, deployment hardening, bilingual public documentation, updater crash safety/observability, and setlist-contributor attribution).
 
-Stack: **FastAPI + SQLAlchemy 2 (async) + PostgreSQL + yt-dlp + Flyway** (backend); **React (Vite + TypeScript 6) + TanStack Router/Query + Zustand + Paraglide + Tailwind + shadcn/ui** (frontend).
+Stack: **FastAPI + SQLAlchemy 2 (async) + PostgreSQL + yt-dlp + Flyway** (backend); **React (Vite + TypeScript 7) + TanStack Router/Query + Zustand + Paraglide + Tailwind + shadcn/ui** (frontend).
 
 ## Layout
 
@@ -165,9 +165,9 @@ Seed channels: `db/devscript/seed_channels.sql` (see README).
 - **Phase 2 Tier B (required):** cycle scrape caps, inter-scrape jitter, skip/retry via `analyze_attempts`, block detection → abort remaining YouTube calls + cooldown. No proxies/cookies unless Tier B still fails.
 - Application code uses `logging`. Reserve `print` for interactive command-line
   helpers and the manual live scraper smoke script.
-- Keep TypeScript on the latest compatible 6.x release. Dependabot intentionally
-  ignores the TypeScript 7 semver-major update until Vite, TanStack, and the
-  generated-code toolchain have been explicitly compatibility-tested.
+- Keep TypeScript on the latest compatible 7.x release. Validate major compiler
+  upgrades with Paraglide declarations, TanStack route generation, `tsc -b`,
+  Vite, browser tests, and the production frontend Docker build.
 - Mixed ZH/EN comments exist; match the file you edit. Prefer English for new public docs/API strings.
 - Record reusable design, release, debugging, and operational findings in the
   closest public project document. Use `docs/<topic>.md` when a topic needs a

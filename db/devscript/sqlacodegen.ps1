@@ -8,14 +8,14 @@ $dbPort = if ($env:DB_PORT) { $env:DB_PORT } else { "5432" }
 $dbName = if ($env:DB_NAME) { $env:DB_NAME } else { "vks_db" }
 $escapedUser = [uri]::EscapeDataString($dbUser)
 $escapedPassword = [uri]::EscapeDataString($dbPassword)
-$connectionString = "postgresql://${escapedUser}:${escapedPassword}@${dbHost}:${dbPort}/${dbName}"
+$connectionString = "postgresql+psycopg2://${escapedUser}:${escapedPassword}@${dbHost}:${dbPort}/${dbName}"
 
 $projectRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $modelsDir = Join-Path $projectRoot "backend\db"
 $outputFile = Join-Path $modelsDir "models.py"
 
 Write-Host "Generating models from database schema..."
-Write-Host "Connection: postgresql://${dbUser}:***@${dbHost}:${dbPort}/${dbName}" -ForegroundColor Cyan
+Write-Host "Connection: postgresql+psycopg2://${dbUser}:***@${dbHost}:${dbPort}/${dbName}" -ForegroundColor Cyan
 sqlacodegen $connectionString --generator dataclasses --noviews --outfile $outputFile
 
 if ($LASTEXITCODE -eq 0) {

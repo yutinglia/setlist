@@ -281,6 +281,20 @@ describe("hooks and UI preference store", () => {
     expect(onPageChange).toHaveBeenCalledWith(1)
   })
 
+  test("clamps with the latest callback without repeating a redirect", () => {
+    const first = vi.fn()
+    const latest = vi.fn()
+    const { rerender } = renderHook(
+      ({ total, change }) => useClampPage(5, total, 20, change),
+      { initialProps: { total: 21, change: first } },
+    )
+    expect(first).toHaveBeenCalledWith(1)
+    rerender({ total: 21, change: latest })
+    expect(latest).not.toHaveBeenCalled()
+    rerender({ total: 41, change: latest })
+    expect(latest).toHaveBeenCalledWith(2)
+  })
+
   test("debounces values and cancels an obsolete timer", () => {
     vi.useFakeTimers()
     const { result, rerender, unmount } = renderHook(
@@ -375,6 +389,25 @@ describe("interactive search controls", () => {
     expect(submit).toHaveBeenCalledWith("")
     fireEvent.keyDown(window, { key: "/" })
     expect(input).toHaveFocus()
+  })
+
+  test("ignores stale keyboard suggestions while a new query is debouncing", async () => {
+    const submit = vi.fn()
+    const api = makeTestApi({
+      suggestSongs: vi.fn(async () => [{ title: "Test Song", occurrences: 1 }]),
+    })
+    await renderWithProviders(<SearchForm onQuerySubmit={submit} />, { api })
+    const input = screen.getByRole("combobox")
+    fireEvent.change(input, { target: { value: "Te" } })
+    await screen.findByRole("option", {}, { timeout: 1500 })
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    expect(input).toHaveAttribute("aria-activedescendant")
+
+    fireEvent.change(input, { target: { value: "Other" } })
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    expect(input).not.toHaveAttribute("aria-activedescendant")
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(submit).toHaveBeenCalledWith("Other")
   })
 
   test("predicts song titles from the compact global search", async () => {

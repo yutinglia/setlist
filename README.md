@@ -573,6 +573,7 @@ cd backend
 python -m pip install -r requirements-dev.txt
 python -m ruff check .
 python -m ruff format --check .
+python -m mypy .
 python -m pytest --cov --cov-report=term-missing:skip-covered
 ```
 
@@ -581,12 +582,16 @@ Frontend:
 ```bash
 cd frontend
 npm ci
-npm run lint
+npm run lint -- --deny-warnings
 npm run test:coverage
 npx playwright install chromium
 npm run test:e2e
 npm run build
 ```
+
+Use Node 26 to match CI. The build generates Paraglide declarations and the
+TanStack route tree before running TypeScript 7 (`tsc -b`) and Vite. Keep npm's
+optional packages enabled so the native compiler for your platform is installed.
 
 Repository checks:
 

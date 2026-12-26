@@ -59,7 +59,7 @@ class AuthService:
             return False
 
         try:
-            password_valid = self.password_hasher.verify(
+            password_valid: bool = self.password_hasher.verify(
                 self.settings.password_hash,
                 password,
             )

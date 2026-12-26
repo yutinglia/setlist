@@ -1,9 +1,9 @@
-FROM mcr.microsoft.com/devcontainers/python:3.14-bookworm@sha256:29f5e05ad69bdec17b27b353b034000a7b9fecf7bd29b759e16954ab059ee46d
+FROM mcr.microsoft.com/devcontainers/python:3.14-bookworm@sha256:6ed8a83ed447d20613b2a7160c710f70426c41f904da9a6c3a546c4c9f30f303
 
 RUN pip install --no-cache-dir \
-        pip==26.1.2 \
-        setuptools==83.0.0 \
-        wheel==0.47.0
+        pip==26.3.1 \
+        setuptools==84.2.1 \
+        wheel==0.48.0
 
 COPY backend/requirements.txt backend/requirements-dev.txt /tmp/
 RUN pip install --no-cache-dir -r /tmp/requirements-dev.txt \

@@ -24,9 +24,8 @@ scope, with individual work tracked in GitHub issues.
 | Public service limits | Per-IP guest/login limits; admin-only status/mutations |
 | Channel ingest | Admin bulk add (max 10), durable cooldown queue fallback, one coalesced updater wake |
 | Deployment | Tag-only release; private scheduled/manual control plane; same-origin frontend proxy; API/Postgres private |
-
-| Requirements (`backend/requirements.txt`) | Direct deps updated (Jul 2026) |
-| Frontend compiler | TypeScript 6.x; TypeScript 7 deferred pending toolchain compatibility |
+| Requirements (`backend/requirements.txt`) | Python 3.14 with `SQLAlchemy[asyncio]` for async PostgreSQL access |
+| Frontend compiler | TypeScript 7.1 with Paraglide 3, TanStack Router and Vite 8 |
 | Dev Container + Compose (Postgres + Flyway) | Done |
 | Public documentation | English + Traditional Chinese README, contribution/security policy |
 | `.env.example` + `DATA_UPDATE_INTERVAL` env | Done |

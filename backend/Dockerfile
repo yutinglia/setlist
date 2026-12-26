@@ -4,7 +4,7 @@
 # Or:
 #   docker build -f backend/Dockerfile -t vks-backend .
 
-FROM python:3.14-slim-bookworm@sha256:23c59390fc717bf09f9336908199a0ae75d9c4264bf296123f94ad772fea3b52 AS base
+FROM python:3.14-slim-bookworm@sha256:4d84f2ac464feeb211ba2fdc3e8766446938404b01ab71b16171404119d20b85 AS base
 
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -12,9 +12,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir \
-        pip==26.1.2 \
-        setuptools==83.0.0 \
-        wheel==0.47.0 \
+        pip==26.3.1 \
+        setuptools==84.2.1 \
+        wheel==0.48.0 \
     && pip install --no-cache-dir -r requirements.txt
 
 ENV APP_ENV=prod

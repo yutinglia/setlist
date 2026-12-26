@@ -22,7 +22,7 @@ def inspect_comments() -> None:
 
     has_song_list = analyzer.has_song_list_comment()
     print(f"Has song list comment: {has_song_list}")
-    if has_song_list:
+    if has_song_list and analyzer.song_list_comment is not None:
         print("Song list comment text:")
         print(analyzer.song_list_comment.get("text", ""))
         song_list = analyzer.extract_song_list()
@@ -39,7 +39,7 @@ def inspect_videos() -> None:
     # debugging
     if videos:
         # group by live_status
-        type_count = {}
+        type_count: dict[str | None, int] = {}
         for video in videos:
             raw = merged_video_metadata(video.raw_data, video.metadata_raw_data)
             vtype = raw.get("live_status", "unknown")

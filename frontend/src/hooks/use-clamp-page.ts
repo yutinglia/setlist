@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useEffectEvent } from "react"
 
 /** Redirect an out-of-range offset page after the server reports a new total. */
 export function useClampPage(
@@ -7,14 +7,13 @@ export function useClampPage(
   pageSize: number,
   onPageChange: (page: number) => void,
 ) {
-  const callbackRef = useRef(onPageChange)
-  callbackRef.current = onPageChange
+  const changePage = useEffectEvent(onPageChange)
 
   useEffect(() => {
     if (total === undefined || page <= 0) return
     const lastPage = Math.max(0, Math.ceil(total / pageSize) - 1)
     if (page > lastPage) {
-      callbackRef.current(lastPage)
+      changePage(lastPage)
     }
   }, [page, pageSize, total])
 }

@@ -1,4 +1,4 @@
-FROM flyway/flyway:13-alpine@sha256:a7186681b355e409adda7965b1751d36cb0de486b5a2601d8d95129ffcd07a51
+FROM flyway/flyway:13-alpine@sha256:9819eac7cd76af67bbd9342fc52cedc88d007f4e44f9a15eee7101ca4deb5475
 
 # Keep only the PostgreSQL driver and remove optional network/database clients
 # that are not used by this image. Upgrade the pinned Alpine base to the latest

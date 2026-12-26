@@ -63,11 +63,6 @@ function fallbackLicenseDirectory(packageName) {
   if (packageName.startsWith("@rolldown/binding-")) {
     return path.join(frontendDirectory, "node_modules", "rolldown")
   }
-  if (packageName === "@sqlite.org/sqlite-wasm") {
-    // sqlite-wasm declares Apache-2.0 but omits the standard text from its
-    // package tarball. TypeScript ships the identical unmodified license text.
-    return path.join(frontendDirectory, "node_modules", "typescript")
-  }
   if (packageName === "react-remove-scroll-bar") {
     // This companion package omits the shared Anton Korzunov MIT text.
     return path.join(frontendDirectory, "node_modules", "react-remove-scroll")
