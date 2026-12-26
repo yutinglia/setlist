@@ -524,6 +524,7 @@ cd backend
 python -m pip install -r requirements-dev.txt
 python -m ruff check .
 python -m ruff format --check .
+python -m mypy .
 python -m pytest --cov --cov-report=term-missing:skip-covered
 ```
 
@@ -532,12 +533,16 @@ python -m pytest --cov --cov-report=term-missing:skip-covered
 ```bash
 cd frontend
 npm ci
-npm run lint
+npm run lint -- --deny-warnings
 npm run test:coverage
 npx playwright install chromium
 npm run test:e2e
 npm run build
 ```
+
+建議使用與 CI 相同的 Node 26。建置時會先產生 Paraglide 型別宣告和 TanStack
+路由樹，再執行 TypeScript 7（`tsc -b`）與 Vite。請保留 npm 的選用相依套件，
+以便安裝符合目前平台的原生編譯器。
 
 倉庫檢查：
 

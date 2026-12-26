@@ -8,17 +8,17 @@ single-administrator operations.
 
 ## Stack
 
-- React 19 + Vite + TypeScript 6
+- React 19 + Vite 8 + TypeScript 7
 - TanStack Router + TanStack Query
 - Zod (route search-param schemas)
 - Zustand (locale, theme, and recent searches only)
-- Paraglide (`en` / `zh-hant` / `ja`)
+- Paraglide 3 (`en` / `zh-hant` / `ja`)
 - Tailwind CSS v4 + shadcn/ui
 
-TypeScript stays on the latest compatible 6.x release. Dependabot intentionally
-ignores the TypeScript 7 semver-major update until Vite, TanStack Router, the
-Paraglide generator, and the production build have been compatibility-tested
-together.
+Use Node 26 and run `npm ci` on the target platform. TypeScript 7 installs its
+native compiler through optional dependencies. Keep them enabled when building
+locally or in Docker. `npm run build` generates Paraglide declarations and the
+TanStack route tree before running `tsc -b` and Vite.
 
 ## Run (dev)
 

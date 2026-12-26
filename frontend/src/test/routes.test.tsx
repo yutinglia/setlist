@@ -435,6 +435,19 @@ describe("application routes", () => {
     await waitFor(() => expect(router.state.location.search).toEqual({}))
   })
 
+  test("replaces an unfinished channel search on navigation without losing focus", async () => {
+    const { router } = await renderRoute("/channels?q=First")
+    const input = screen.getByRole("searchbox", {
+      name: m.channels_search_label(),
+    })
+    await userEvent.type(input, " draft")
+    await act(async () => {
+      await router.navigate({ to: "/channels", search: { q: "Second" } })
+    })
+    expect(input).toHaveValue("Second")
+    expect(input).toHaveFocus()
+  })
+
   test("shows fixed recent channel and song sections", async () => {
     const recentUpdates = vi.fn(async () => ({
       channels: [channel],
@@ -691,6 +704,32 @@ describe("application routes", () => {
     await waitFor(() =>
       expect(router.state.location.search.type).toBe("song"),
     )
+  })
+
+  test("syncs search drafts and collapsed filters with navigation", async () => {
+    const { router } = await renderRoute("/search?q=First&type=song")
+    const input = screen.getByRole("combobox", { name: m.search_placeholder() })
+    const toggle = screen.getByText(m.search_filters_show())
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
+
+    await userEvent.type(input, " draft")
+    expect(input).toHaveAttribute("aria-expanded", "true")
+    await act(async () => {
+      await router.navigate({ to: "/search", search: { q: "Second", type: "song" } })
+    })
+    expect(input).toHaveValue("Second")
+    expect(input).toHaveFocus()
+    expect(input).toHaveAttribute("aria-expanded", "false")
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
+
+    await act(async () => {
+      await router.navigate({
+        to: "/search",
+        search: { q: "Second", type: "song", date_from: "20260101" },
+      })
+    })
+    expect(toggle).toHaveAttribute("aria-expanded", "true")
   })
 
   test("updates channel filters, page size, and refreshes the catalog", async () => {

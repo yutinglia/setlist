@@ -29,9 +29,10 @@ Manual setup instructions are in [README.md](README.md#local-development-without
 - Treat `db/migrations/` as the schema source of truth. Add a new Flyway
   migration instead of rewriting applied migrations.
 - Run backend commands with `backend/` as the working directory.
-- Keep TypeScript on the latest compatible 6.x version. TypeScript 7 is
-  intentionally deferred until the Vite, TanStack, and generated-code toolchain
-  has a dedicated compatibility change and full validation.
+- Use TypeScript 7 with the platform-specific optional packages installed by
+  `npm ci`. For compiler upgrades, verify both generated code and the production
+  image with `npm run build` in `frontend/` and
+  `docker build -f frontend/Dockerfile .` at the repository root.
 - Keep blocking yt-dlp calls off the async event loop.
 - Preserve updater-owned transactions and the existing pacing/cooldown rules.
 - Do not weaken administrator authorization, CSRF, trusted-proxy handling,
@@ -70,6 +71,7 @@ cd backend
 python -m pip install -r requirements-dev.txt
 python -m ruff check .
 python -m ruff format --check .
+python -m mypy .
 python -m pytest --cov --cov-report=term-missing:skip-covered
 ```
 
@@ -78,7 +80,7 @@ Frontend:
 ```bash
 cd frontend
 npm ci
-npm run lint
+npm run lint -- --deny-warnings
 npm run test:coverage
 npx playwright install chromium
 npm run test:e2e

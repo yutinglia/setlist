@@ -1,5 +1,6 @@
 """Administrator authentication, session, and CSRF regressions."""
 
+from collections.abc import Mapping
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -38,6 +39,12 @@ def _app(settings: AuthSettings) -> FastAPI:
     return create_app(ApplicationContainer.build(app_settings))
 
 
+def _assert_private_headers(headers: Mapping[str, str]) -> None:
+    assert headers["cache-control"] == "no-store"
+    # CORS middleware may append Origin to the Vary list.
+    assert "cookie" in {name.strip().lower() for name in headers["vary"].split(",")}
+
+
 def test_signed_session_rejects_tampering_and_password_rotation():
     auth_service = AuthService(_auth_settings())
     token, session = auth_service.create_session(now=1_000)
@@ -70,8 +77,7 @@ def test_login_csrf_and_logout_flow():
         )
         assert wrong.status_code == 401
         assert "vks_session" not in wrong.cookies
-        assert wrong.headers["cache-control"] == "no-store"
-        assert wrong.headers["vary"] == "Cookie"
+        _assert_private_headers(wrong.headers)
 
         login = client.post(
             "/v1/auth/login",
@@ -85,8 +91,7 @@ def test_login_csrf_and_logout_flow():
         assert session["authenticated"] is True
         assert session["role"] == "admin"
         assert session["csrf_token"]
-        assert login.headers["cache-control"] == "no-store"
-        assert login.headers["vary"] == "Cookie"
+        _assert_private_headers(login.headers)
         assert "HttpOnly" in login.headers["set-cookie"]
 
         missing_csrf = client.post("/v1/protected")
@@ -98,8 +103,7 @@ def test_login_csrf_and_logout_flow():
             headers={"X-CSRF-Token": session["csrf_token"]},
         )
         assert allowed.status_code == 200
-        assert allowed.headers["cache-control"] == "no-store"
-        assert allowed.headers["vary"] == "Cookie"
+        _assert_private_headers(allowed.headers)
 
         logout = client.post(
             "/v1/auth/logout",
@@ -165,6 +169,5 @@ def test_channel_ingest_queue_is_private_but_does_not_require_csrf():
             "limit": 20,
             "offset": 0,
         }
-        assert allowed.headers["cache-control"] == "no-store"
-        assert allowed.headers["vary"] == "Cookie"
+        _assert_private_headers(allowed.headers)
         queries.list_pending.assert_awaited_once_with(limit=20, offset=0)

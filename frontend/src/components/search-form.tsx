@@ -48,6 +48,7 @@ export function SearchForm({
 }: Props) {
   const isHero = variant === "hero"
   const isCompact = variant === "compact"
+  const [lastInitialQuery, setLastInitialQuery] = useState(initialQuery)
   const [value, setValue] = useState(initialQuery)
   const [isOpen, setIsOpen] = useState(false)
   const [hasEdited, setHasEdited] = useState(false)
@@ -75,18 +76,24 @@ export function SearchForm({
         currentQuery.length >= MIN_SUGGESTION_LENGTH,
     },
   )
-  const suggestions = suggestionQuery.data ?? []
+  // Ignore cached matches for the previous input while the new query settles.
+  const suggestions = isDebouncing ? [] : (suggestionQuery.data ?? [])
   const showSuggestions =
     isOpen &&
     hasEdited &&
     currentQuery.length >= MIN_SUGGESTION_LENGTH
 
-  useEffect(() => {
-    setValue(initialQuery)
+  function resetQuery(query: string) {
+    setValue(query)
     setIsOpen(false)
     setHasEdited(false)
     setActiveIndex(-1)
-  }, [initialQuery])
+  }
+
+  if (lastInitialQuery !== initialQuery) {
+    setLastInitialQuery(initialQuery)
+    resetQuery(initialQuery)
+  }
 
   useEffect(() => {
     if (isDebouncing) {
@@ -96,10 +103,6 @@ export function SearchForm({
       })
     }
   }, [isDebouncing, queryClient, currentQuery])
-
-  useEffect(() => {
-    setActiveIndex(-1)
-  }, [debouncedQuery])
 
   useEffect(() => {
     if (!shortcutEnabled) return
@@ -125,10 +128,7 @@ export function SearchForm({
 
   function submitQuery(query: string) {
     const q = query.trim()
-    setValue(q)
-    setIsOpen(false)
-    setHasEdited(false)
-    setActiveIndex(-1)
+    resetQuery(q)
     onQuerySubmit(q)
     if (q) addRecent(q)
   }
@@ -237,11 +237,7 @@ export function SearchForm({
               )}
               aria-label={m.search_clear()}
               onClick={() => {
-                setValue("")
-                setIsOpen(false)
-                setHasEdited(false)
-                setActiveIndex(-1)
-                onQuerySubmit("")
+                submitQuery("")
                 inputRef.current?.focus()
               }}
             >

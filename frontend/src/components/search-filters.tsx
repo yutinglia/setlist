@@ -8,7 +8,7 @@ import {
   X,
 } from "lucide-react"
 import { Popover } from "radix-ui"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { useChannelOptions } from "@/api/hooks"
 import { Button } from "@/components/ui/button"
@@ -40,11 +40,13 @@ function activeFilterCount(filters: SearchFilterValues): number {
 
 export function SearchFilters({ filters, onChange }: Props) {
   const activeCount = activeFilterCount(filters)
+  const [lastActiveCount, setLastActiveCount] = useState(activeCount)
   const [open, setOpen] = useState(activeCount > 0)
 
-  useEffect(() => {
+  if (activeCount !== lastActiveCount) {
+    setLastActiveCount(activeCount)
     if (activeCount > 0) setOpen(true)
-  }, [activeCount])
+  }
 
   return (
     <section className="mt-4 overflow-hidden rounded-xl border border-border/80 bg-background/45">

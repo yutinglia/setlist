@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { MessageSquarePlus, Plus, Search, X } from "lucide-react"
-import { type FormEvent, useCallback, useEffect, useState } from "react"
+import { type FormEvent, useCallback, useState } from "react"
 
 import { PAGE_SIZE, useAuthSession, useChannels } from "@/api/hooks"
 import { ChannelCard } from "@/components/channel-card"
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/channels/")({
 function ChannelsPage() {
   const { page = 0, q = "" } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const [lastQuery, setLastQuery] = useState(q)
   const [draftQuery, setDraftQuery] = useState(q)
   const query = useChannels(page, q)
   const auth = useAuthSession()
@@ -42,7 +43,10 @@ function ChannelsPage() {
   )
   useClampPage(page, query.data?.total, PAGE_SIZE, changePage)
 
-  useEffect(() => setDraftQuery(q), [q])
+  if (q !== lastQuery) {
+    setLastQuery(q)
+    setDraftQuery(q)
+  }
 
   const submitSearch = useCallback(
     (event: FormEvent<HTMLFormElement>) => {

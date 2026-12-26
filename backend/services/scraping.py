@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from typing import Any, Protocol
+from typing import Any, Protocol, TypedDict, Unpack
 
 from services.scrape_policy import ScrapePolicy
 from services.yt_scraper.channel_scraper import YouTubeChannelScraper
@@ -13,13 +13,26 @@ from services.yt_scraper.subprocess_runner import run_scrape_in_subprocess
 from services.yt_scraper.video_comment_scraper import YouTubeVideoCommentScraper
 
 
+class ChannelVideoOptions(TypedDict, total=False):
+    max_videos: int | None
+    full_metadata: bool
+    metadata_limit: int | None
+    playlist_start: int | None
+    playlist_end: int | None
+    sleep_interval: float
+    max_sleep_interval: float
+    socket_timeout: float
+    retries: int
+    extractor_retries: int
+
+
 class ScraperFactory(Protocol):
     def channel(self) -> YouTubeChannelScraper: ...
 
     def channel_videos(
         self,
         channel_url: str,
-        **overrides: Any,
+        **overrides: Unpack[ChannelVideoOptions],
     ) -> YouTubeChannelVideoScraper: ...
 
     def video_comments(self, video_url: str) -> YouTubeVideoCommentScraper: ...
@@ -43,9 +56,9 @@ class DefaultScraperFactory:
     def channel_videos(
         self,
         channel_url: str,
-        **overrides: Any,
+        **overrides: Unpack[ChannelVideoOptions],
     ) -> YouTubeChannelVideoScraper:
-        options = {
+        options: ChannelVideoOptions = {
             "sleep_interval": self.policy.ytdlp_list_sleep_interval,
             "max_sleep_interval": self.policy.ytdlp_list_max_sleep_interval,
             "socket_timeout": self.policy.ytdlp_socket_timeout_seconds,
