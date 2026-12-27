@@ -1,4 +1,4 @@
-FROM postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
+FROM postgres:19-bookworm@sha256:4883da92f5782327992f60b6ce96c4f20040c73bad8486cf8c40f9ed4c0b578b
 
 ARG APP_VERSION=0.0.0
 LABEL org.opencontainers.image.source="https://github.com/yutinglia/setlist" \
